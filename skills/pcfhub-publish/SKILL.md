@@ -113,14 +113,17 @@ reference comes from the tag so an old version is not described by the current
 control's property list.
 
 - **A repository reaches the hub only once it is registered** — an issue on
-  `pcfhub/_template` with the repository URL and the slug, whose reply carries
-  the webhook secret. <https://pcfhub.dev/publish> walks through it.
+  `pcfhub/_template` with the repository URL and the slug.
+  <https://pcfhub.dev/publish> walks through it. The issue is public: never
+  put a secret in it, and do not ask for the webhook secret there. Outside
+  authors are not given it; their releases arrive on the hourly sweep.
 - **A sync imports a draft; a person publishes it.** Nothing in the repository
   makes a component public. Do not tell the user their control is live because
   the workflow went green — `get_component` answering with the new
   `currentVersion` is the evidence that it is. A version still missing ten
-  minutes after its release was published was skipped, and needs a forced
-  sync: *The webhook* in `references/pcfhub-manifest.md`.
+  minutes after its release was published (an hour, for a repository without
+  the webhook) was skipped, and needs a push or a forced sync: *The webhook*
+  in `references/pcfhub-manifest.md`.
 - **One repository publishes one component**, however many controls its
   solution installs — see `pcf-controls/references/multiple-controls.md`.
 

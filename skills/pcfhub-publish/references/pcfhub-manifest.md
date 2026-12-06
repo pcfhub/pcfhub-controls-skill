@@ -346,11 +346,18 @@ A repository reaches the hub only once it is **registered**: open an issue on
 [`pcfhub/_template`](https://github.com/pcfhub/_template/issues) with the
 repository URL — the plain `https://github.com/owner/name` form — and the
 `slug` from `pcfhub.json`, which must match the catalog entry exactly. The
-reply carries the webhook secret, and it is where category and tags are
-settled. <https://pcfhub.dev/publish> walks through the whole of it.
+thread is where category and tags are settled.
+<https://pcfhub.dev/publish> walks through the whole of it.
 
-The webhook is configured once per repository, so a tag publishes in seconds
-rather than within the hour:
+**The issue is public, and no secret goes in it — either way.** The webhook
+secret is one value for the whole hub (`GITHUB_WEBHOOK_SECRET`), so whoever
+holds it can make the hub sync any registered component on demand, and
+replacing it means re-entering it on every repository that uses it. So it is
+not handed out with a registration: an outside author's repository has no
+webhook, and its releases arrive on the hourly sweep — with the gap below.
+
+The webhook is for the hub's own repositories, configured once per repository,
+so a tag publishes in minutes rather than within the hour:
 
 **Settings → Webhooks → Add webhook**
 
@@ -358,7 +365,8 @@ rather than within the hour:
 | --- | --- |
 | Payload URL | `https://pcfhub.dev/webhooks/github` |
 | Content type | `application/json` |
-| Secret | The one the registration reply carried |
+| Secret | The hub's `GITHUB_WEBHOOK_SECRET` — never pasted into an issue, a commit or a chat |
+| SSL verification | Enabled — the signature stops tampering, not reading, and a failing ping is a `401` (wrong secret) or `404` (no secret on the hub), neither of which turning it off fixes |
 | Events | Releases, Pushes |
 
 The hub authenticates deliveries by HMAC over the raw body, which is why the
@@ -393,7 +401,8 @@ so read it before theorising:
 - **`currentVersion.version` behind the latest tag** — the release never
   reached the hub. Read the release workflow's run first: a failed pack
   publishes nothing. **If the run is green and the GitHub release is there,
-  the hub skipped it** (*The webhook* above). Give it ten minutes, then ask
+  the hub skipped it** (*The webhook* above). Give it ten minutes — an hour,
+  for a repository without the webhook — then ask
   PCFHub for a forced sync of the component — an issue on `pcfhub/_template`,
   where the repository was registered — which is what brought
   `pcf-choices-picker` v0.1.2 in. A push to the repository should do it too,
