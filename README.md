@@ -92,6 +92,11 @@ exemplar. Every tool only reads published components. Calls are anonymous and
 limited to 60 a minute; an API token from <https://pcfhub.dev/api> raises that
 to 600. The skill-only install above does without it.
 
+The hub serves these same five skills over MCP, for assistants without the
+plugin system. `.mcp.json` sends `X-PCFHub-Skills: off`, so the server leaves
+them out here: Claude would otherwise be offered each skill twice — the
+plugin's, and the server's from whatever release the hub has pinned.
+
 ## What you need
 
 - Claude Code.
