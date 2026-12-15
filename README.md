@@ -89,8 +89,11 @@ at `https://pcfhub.dev/mcp` (see `.mcp.json`), so Claude can ask the hub
 instead of guessing: validate a `pcfhub.json` against the hub's own rules, read
 what the hub holds for a control, search the catalogue for the nearest
 exemplar. Every tool only reads published components. Calls are anonymous and
-limited to 60 a minute; an API token from <https://pcfhub.dev/api> raises that
-to 600. The skill-only install above does without it.
+limited to 60 a minute. An API token raises that to 600, but the hub issues
+tokens by hand — ask through <https://pcfhub.dev/contact> — and the plugin's
+connection sends none: a token needs a connection you add yourself, with
+`claude mcp add --header "Authorization: Bearer …"`. The skill-only install
+above does without it.
 
 The hub serves these same five skills over MCP, for assistants without the
 plugin system. `.mcp.json` sends `X-PCFHub-Skills: off`, so the server leaves
