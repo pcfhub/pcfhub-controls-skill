@@ -2,7 +2,10 @@
   "mcpServers": {
     "pcfhub": {
       "type": "http",
-      "url": "https://pcfhub.dev/mcp"
+      "url": "https://pcfhub.dev/mcp",
+      "headers": {
+        "X-PCFHub-Skills": "off"
+      }
     }
   }
 }
