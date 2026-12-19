@@ -215,6 +215,26 @@ a chevron be drawn only where there is something under it. Children of one node 
 parent's parent — one call per level, a `Set` of ids against a loop, a ceiling
 (20) against a runaway — with a parent that refuses ending the walk rather than
 failing it. Children by `?$select=…&$filter=_parentaccountid_value eq {id}&$orderby=name asc`.
+Every one of those `$select`s names the parent `_parentaccountid_value`.
+
+**A lookup has two names, and the wrong one fails in silence.** Measured on an
+account form, 2026-12-18, the same through `fetch` and `webAPI`:
+
+| Asked as | `$select` / `$filter` (OData) | `<attribute>` / `<condition>` (FetchXML) |
+| --- | --- | --- |
+| `parentaccountid` | **200, and the column is not there** — no value, no `null`, no error | the answer, under `_parentaccountid_value` |
+| `_parentaccountid_value` | the id and its three annotations | — |
+| `_address1_city_value`, not a lookup | refused: *Could not find a property named …* | — |
+
+A missing column reads exactly like an empty one, so a walk up the tree stops
+at the first parent, a *whose child is it* line is blank, and **a loop check
+finds no loop**. A column a maker types (`detailColumns`) can be either kind,
+and guessing is refused one way and silent the other: ask
+`getEntityMetadata(table, columns)` and read `Attributes.get(x).AttributeType` —
+1 customer, 6 lookup, 9 owner (`attributeDescriptor.Type` has the same in
+words). A column the table does not have is absent from `Attributes`, not a
+rejection. The template's field rig answers all three the same way; a rig
+synced before that date answers both names.
 No counts exist on this route, so every node shows a chevron until a load
 returns empty, and the count becomes known the moment a node is opened.
 
@@ -286,7 +306,7 @@ account form (`pcf-hierarchy-view` 0.2.10 and its C3b, 2026-10-15):
 
 Letting somebody re-parent a record from the tree is one written lookup and
 four things that go wrong around it. Measured on the account form by
-`pcf-hierarchy-view`'s 0.3.5 probe (2026-12-18, its `SPEC.md` H1–H7); 0.4.0 is
+`pcf-hierarchy-view`'s 0.3.5 probe (2026-12-18, its `SPEC.md` H1–H7); 0.4.2 is
 the worked example.
 
 **Write the bound column of the open record, and nothing else.** `getOutputs`

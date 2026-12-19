@@ -300,12 +300,15 @@ What moving `pcf-hierarchy-view` onto the stand-in taught, 2026-09-24:
   the fixture names the column (`{ "value": "parentaccountid" }`, pcfhub
   #35). A control that builds `_<column>_value` from it queries a column no
   row has.
-- **Running the real code against the stand-in finds the stand-in's bugs.**
-  The first run drew the tree one level short: the stand-in answered
-  `$select=parentaccountid` with `parentaccountid: null`, where the Web API
-  renames a selected lookup to `_parentaccountid_value`. The control was
-  right; the stand-in was fixed in #35. Budget a local run in the hub's harness
-  (`npm run dev:demo-harness`, see below) before claiming `mocked`.
+- **When the control and the stand-in disagree, ask a form which is wrong.**
+  Hierarchy View's first run drew the tree one level short: the stand-in had no
+  parent to give for `$select=parentaccountid`. It was judged the stand-in's
+  bug and "fixed" there (#35). It was the control's: the Web API answers that
+  name with nothing too (*A lookup has two names*, in
+  `lookups-and-fetchxml.md`), and the released walk up the tree stopped at the
+  first parent for three months. Budget a local run in the hub's harness
+  (`npm run dev:demo-harness`, see below) before claiming `mocked` — and one
+  query on a form before changing what the stand-in answers.
 - **The rule a sample route taught has to move to the live one.** Hierarchy
   View's "blank detail columns rebuilds the tree" was asserted on the sample
   route; removing the route removed the assertion unless it was rewritten
