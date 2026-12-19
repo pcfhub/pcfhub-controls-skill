@@ -55,17 +55,21 @@ that move a reading are rarely the ones expected to:
 | The control's own `docs/limitations.md` | the gaps already written down as refusals | Nearly every *improve* comes from here |
 | A web search for the gap in the user's words, not the platform's ("filter lookup by another field", not "dependent lookup"), plus the community forums and `ideas.powerapps.com` | whether the gap is a repeated question | A question asked again and again, answered with a script, is a control |
 | Microsoft's own `/pcf` skill backlog — `microsoft/power-platform-skills`, the issue titled *[pcf][Enhancement] /pcf backlog* | what Microsoft's own tooling plans to generate | A recipe listed there is a control a maker may soon get from Microsoft's skill, and one it does not list is still open — read it for competition as much as for demand. WebFetch reads the issue's own edit date: quote that, not the day it was read |
-| A vendor's vote board — Resco's *vote for the next PCF control*, `wpt.resco.net/pcf` | what one vendor's own audience asks for next | The counts are small and undated, so it breaks a tie between two other sources rather than ranking anything on its own |
 
 PCF Gallery's own listing is for breadth — it has no popularity order — and a
 gap three competing controls already fill is a smaller release than it looks.
 A pick is strongest where two sources agree: Row Commands 0.2.0 was the #2
 download *and* named both of its gaps on its own limitations page. Form Action
-Button 0.2.0 had three: the same request on two vote boards (a button that
-runs a flow — 7 on PCF Gallery's page 2, 3 on Resco's), the control among the
-week's download movers, and *It does not talk to Dataverse* on its own
-limitations page. Read the boards against each other, not one at a time — a
-request that is mid-table on each can be the only one both carry.
+Button 0.2.0 had three: 7 votes on PCF Gallery's page 2 (a button that runs a
+flow), the control among the week's download movers, and *It does not talk to
+Dataverse* on its own limitations page. Read the sources against each other, not
+one at a time — a request that is mid-table on each can be the only one they
+share.
+
+**A source can close, so open each one before quoting it.** Resco's *vote for the
+next PCF control* (`wpt.resco.net/pcf`) was on this list until 18 Dec 2026: its
+Power Components are discontinued and the address now redirects to a guide. An
+unchanged count from a board nobody runs reads exactly like a quiet month.
 
 **Before any of it, rule out the platform.** Read Microsoft
 Learn's *List of controls available for model-driven apps* and the form
@@ -111,12 +115,11 @@ measurements.** Some requests are about what the platform draws or allows
 built. The catalogue had measured two of them before either was offered as a
 release:
 
-- **A rollup column "without the *Last updated* date"** (PCF Gallery 5, Resco
-  2). A code component bound to a rollup column gets *Recalculate* and *Last
+- **A rollup column "without the *Last updated* date"** (PCF Gallery 5). A code component bound to a rollup column gets *Recalculate* and *Last
   updated* drawn under it by the platform, exactly as under the platform's own
   control (*A rollup column* in `pcf-controls/references/bound-property.md`).
   A control on that column cannot remove them.
-- **A Duration column shown in hours or minutes** (PCF Gallery 7, Resco 4).
+- **A Duration column shown in hours or minutes** (PCF Gallery 7).
   Neither form designer offers a code component on a Duration column. A
   binding written into the form XML works, so a maker can only add the control
   by editing XML (*A Duration column* in the same file). A release on it ships
@@ -178,6 +181,17 @@ is a developer environment that is a *managed* one. So before the first
 probe build, check which kind the test form lives in: `pac env list` names
 the environments, and the admin centre's environment list filtered on
 **Type = Developer, Managed = No** names the ones at risk.
+
+**And it has to be the environment with the form.** `pac solution import` goes to
+whichever environment `pac` is signed in to, and the star in `pac env list` says
+which that is, not where the test form lives. `pcf-hierarchy-view`'s 0.3.5 probe
+(18 Dec 2026) went to a second environment that had never held the control; it
+imported, listed as installed, and no form could answer it. Pass `--environment
+<url>` every time, and look for the control on a form there first: an import that
+*adds* it where you expected an upgrade is the wrong place. **Throwaway records
+have to satisfy the form, too**: one created through the Web API without the
+form's required columns cannot be saved on it, and every save answer is then
+about the missing column.
 
 Two rules make it worth the round trip, and without them it is just a slower
 way to start:

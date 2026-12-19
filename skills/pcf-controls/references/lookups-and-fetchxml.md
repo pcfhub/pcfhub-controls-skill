@@ -1,8 +1,8 @@
 # Lookups and hierarchies
 
 Lookup columns, and the FetchXML shapes the catalogue sends: a hierarchy
-read through the hierarchical operators, and a view's rows listed by a field
-control. An aggregate over the view a dataset shows is in
+read through the hierarchical operators and a record moved in it, and a view's
+rows listed by a field control. An aggregate over the view a dataset shows is in
 [view-aggregates.md](view-aggregates.md).
 
 - [Lookup columns](#lookup-columns)
@@ -12,6 +12,7 @@ control. An aggregate over the view a dataset shows is in
   - [Two routes, one interface](#two-routes-one-interface)
   - [Load what is looked at](#load-what-is-looked-at)
   - [The record's picture](#the-records-picture)
+  - [Changing a record's parent](#changing-a-records-parent)
   - [The rig](#the-rig)
 - [Listing a view's rows in a field control](#listing-a-views-rows-in-a-field-control)
 - [What the server refuses in FetchXML, and what it runs](#what-the-server-refuses-in-fetchxml-and-what-it-runs)
@@ -281,6 +282,70 @@ account form (`pcf-hierarchy-view` 0.2.10 and its C3b, 2026-10-15):
   `image={{ src }}` and `name` draws the initials when there is no picture or
   it fails to load.
 
+### Changing a record's parent
+
+Letting somebody re-parent a record from the tree is one written lookup and
+four things that go wrong around it. Measured on the account form by
+`pcf-hierarchy-view`'s 0.3.5 probe (2026-12-18, its `SPEC.md` H1–H7); 0.4.0 is
+the worked example.
+
+**Write the bound column of the open record, and nothing else.** `getOutputs`
+returns `{}` until somebody chooses, then `[{ id, name, entityType }]`, or `[]`
+for *no parent*. The form's attribute takes it and turns dirty, one pass about
+100 ms later hands it back, and the form's own save, rules and security apply.
+Moving *another* record in the tree means a Web API write past that record's
+form: a different feature, with a confirmation step of its own.
+
+**Draw the form's parent, not the server's.** Until the save every query answers
+with the old parent, so a tree drawn from the server contradicts the field it is
+bound to. Read the new parent's chain, put the record under it, take it out of
+its old parent's children and put it in the new one's, move the counts by one,
+and say *not saved yet* with a way back. `data/formParent.ts` does it as a
+wrapper round the source, so both routes and the rendering stay as they were.
+
+**Nothing says "saved", so ask.** The passes after a save look like any other
+edit (*What a field control sees when the record is saved* in
+`bound-property.md`). While the mark is on, read the record's parent once per
+pass and drop the mark when it matches: a read started at each of the three
+passes after a save already had the new value. Nothing polls.
+
+**A refused save leaves the refused value in the field.** No pass arrives,
+`data.save()` rejects, the form shows its own dialog, and after it closes the
+attribute still holds the parent the server refused, dirty. So the mark has to
+survive a refusal, and the way back has to still be there.
+
+**Dataverse refuses every loop, hierarchical or not, and only at the save.**
+Under itself, its child or its grandchild:
+
+| Where | Answer |
+| --- | --- |
+| Web API, the hierarchical lookup | 400 `0x80040507` *Creating this parental association would create a loop in Accounts hierarchy.* |
+| Web API, a plain lookup to the same table (`msa_managingpartnerid`) | 400 `0x80040387` *…would create a loop in this entity hierarchy.* |
+| The form's save | `2147747079` (`0x80040507`) *You are attempting to create a parent or link a record with itself…* |
+
+So the control's own check is a courtesy, but it is the only one that can name
+the record and come before the write. **Check the candidate's ancestors, read at
+that moment, never the tree on screen**: a search lands anywhere, and somebody
+may have moved a record since it was drawn. In the list, mark the record itself
+and give it no chevron, so what sits below it cannot be browsed to. For a flat
+list the template's `lib/tree-rows` has `wouldLoop`, which knows only its own
+rows.
+
+**Start the list from the records with no parent, and search for the rest.**
+`<condition attribute='parentaccountid' operator='null'/>`, or
+`$filter=_parentaccountid_value eq null`. On a real table that is more than a
+page, and **records with no name sort first**: a page of fifty accounts opened
+on ten blank rows until the query asked for a name as well. Search by
+`contains(name,'…')` with the quote doubled and then encoded, and give each
+result its parent's name, because two records can share one.
+
+**Two flags say whether it can be written.** An inactive record arrives with
+`mode.isControlDisabled` true and `security.editable` **still true**, so read
+both. And **an empty lookup is not yet "no parent"**: `raw` was filled on the
+first pass here and `[]` on it in September's probe of the same form, so take
+`[]` as *none* only after the lookup has held a parent or the control has cleared
+it.
+
 ### The rig
 
 The field rig answers all of this from `dev/fixture.js` — `tables`, a
@@ -291,7 +356,10 @@ false` (the operators are refused in the fault shape), `relationshipsStatus`
 the offline shape), `webApiFails`, `page: false`, `openForm: 'absent'`, and
 `valueType: 'Lookup.Simple'` with `targetMethod: 'present' | 'absent' |
 'throws'` for the lookup's own methods. It reproduces the null-omission of a
-FetchXML result and truncates on `maxPageSize` with a `nextLink`. All three
+FetchXML result and truncates on `maxPageSize` with the sign each route has: a
+`nextLink` on OData, a cookie alone on FetchXML. A control that writes its
+lookup gets `host.createForm`: the round trip, a save with no signal, and the
+refused loop left in the field. All three
 of the things it could not prove — the encoding the platform wants, the shape
 of the refusal, whether `CountChildren` is a number — were the questions
 `pcf-hierarchy-view`'s probe put to the form (its `SPEC.md`, P1, P4, P3), and

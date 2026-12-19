@@ -56,7 +56,7 @@ of what you would otherwise ask the user for.
 | `references/layout.md` | fitting a table to its host, or laying anything out in a width you measured, narrow included |
 | `references/dates.md` | binding or reading any date column on a field |
 | `references/dates-in-a-dataset.md` | a date read through a view, a timeline, a date control's demo presets |
-| `references/lookups-and-fetchxml.md` | lookup columns, a hierarchy, a view's rows in a field control, FetchXML a person types |
+| `references/lookups-and-fetchxml.md` | lookup columns, a hierarchy, changing a record's parent, a view's rows in a field control, FetchXML a person types |
 | `references/view-aggregates.md` | a count, sum or group over the view a dataset shows |
 | `references/context-apis.md` | `context` beyond the bound value: many-to-many links, web resources, table definitions, privileges |
 | `references/web-api-messages.md` | calling a Web API function or action `context.webAPI` cannot |
