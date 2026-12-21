@@ -379,6 +379,10 @@ alongside these:
       server refuses, and an attribute it runs or a name the environment lacks
       as a **warning** that does not count against the verdict — see *What
       the server refuses in FetchXML* in `pcf-controls/references/lookups-and-fetchxml.md`.
+- [ ] A calendar that shows week numbers does not take them from
+      `formatting.getWeekOfYear`, which on a form is FirstFullWeek from Sunday
+      rather than the ISO its documentation names, and gives a row one number —
+      see *Week numbers* in `pcf-controls/references/dates.md`.
 
 ### Controls that ask for full screen
 

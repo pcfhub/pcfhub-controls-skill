@@ -14,6 +14,7 @@ date control needs.
   - [Subtracting timestamps is an hour out across DST](#subtracting-timestamps-is-an-hour-out-across-dst)
   - [Formatting](#formatting)
   - [Today, and ranges counted from it](#today-and-ranges-counted-from-it)
+  - [Week numbers](#week-numbers)
   - [A date read through a dataset](#a-date-read-through-a-dataset)
 
 ## Dates, and the day that moves
@@ -428,6 +429,54 @@ example.
   onto September 2027 under a 90-day bound). Make an out-of-range cell
   `aria-disabled` and refuse its press: *A button that is working keeps
   focus* in [accessibility.md](accessibility.md).
+
+### Week numbers
+
+**`context.formatting.getWeekOfYear` is not ISO, whatever Learn says.** Learn
+documents it as "the ISO week number", in model-driven and canvas apps. Asked on
+a model-driven form for 23 days either side of four year boundaries
+(`pcf-date-range-picker`'s 0.4.9 probe, 21 Dec 2026), it answered .NET's
+`GetWeekOfYear(date, FirstFullWeek, Sunday)` on **all 23**: ISO on 8, and the
+user's own rule on none. So 1 January 2026, a Thursday and ISO week 1, came
+back as week 52. It reads the date's local day: midnight, noon and 23:30 agreed,
+and a `Date` at UTC midnight got the day before's week. Whether its Sunday is
+fixed or the user's `firstDayOfWeek` was not told apart, because the user's was
+Sunday too.
+
+**The user's own scheme is in `dateFormattingInfo`.** `firstDayOfWeek` and
+`calendarWeekRule` (.NET's: 0 FirstDay, 1 FirstFullWeek, 2 FirstFourDayWeek)
+arrive with every other member, PascalCase and camelCase both. An English
+(1033) user read **0 and 0** on that form. German's own is Monday and 2, which
+is ISO 8601.
+
+**And the platform's own date picker shows no week numbers.** A contact's
+Birthday field opens Fluent v9's `Calendar` with no week cell, so there is no
+number on the form a control's has to agree with. Offer the schemes somebody
+can name and count them yourself:
+
+- **The template's `lib/week-numbers`** does it (`weekNumber`,
+  `rowWeekNumber`, `ISO_WEEKS`, `userWeekScheme`), adopted by making
+  `<Control>/lib/week-numbers`. Offer `hide` (the default, so an
+  installation is unchanged), the user's settings, and ISO 8601 for an
+  organisation that numbers weeks that way whatever each user's format says.
+  Don't offer the platform's number: it is neither.
+- **One row, one number.** .NET counts inside the date's own year, so under
+  FirstDay and FirstFourDayWeek a week that crosses 31 December can carry two
+  numbers. A calendar row is one week. Give the whole week the year its rule
+  says: FirstDay, the year of its last day; FirstFullWeek, its first;
+  FirstFourDayWeek, its fourth. Under FirstFullWeek the two agree, which is
+  how the library reproduces every measured platform answer.
+- **ISO on a grid that does not start on Monday takes the row's Thursday.** A
+  Sunday-first row is Sunday in one ISO week and Monday to Saturday in the
+  next. The day four along from the scheme's first day always lies in the
+  week holding most of the row.
+- **The number is the row's header.** `role="rowheader"` with "Week 52" as
+  its name, a matching `columnheader`, and no tab stop: it labels the row and
+  is nothing to press. A row with no day of the month in it shows none.
+- **Don't stub `getWeekOfYear` in the rig.** A stub in either shape vouches
+  for the wrong answer, so the rig's `formatting` keeps none. Put the measured
+  answers in the suite as fixed data instead, and assert the library
+  reproduces them under the platform's scheme.
 
 ### A date read through a dataset
 

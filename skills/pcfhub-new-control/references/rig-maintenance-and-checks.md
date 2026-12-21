@@ -91,6 +91,7 @@ only in a control that has made that folder. None of them is ever scaffolded.
 | `tree-keys` | A tree's keyboard | `accessibility.md` |
 | `related-rows` (2026-10-17) | A FetchXML link fragment with `{id}`, parsed for `dataset.linking` and back into FetchXML | *Rows related through another table* in `pcf-controls/references/dataset-filtering.md` |
 | `config-source` (2026-10-17) | A property that is inline or names a web resource | `context-apis.md` |
+| `week-numbers` (2026-12-21) | A calendar's week numbers by the user's scheme or ISO 8601 — not the platform's `getWeekOfYear`, which is neither | *Week numbers* in `pcf-controls/references/dates.md` |
 
 `verify-adoption.mjs` checks each library's behaviour, and it checks
 view-aggregate's operator table too: a dataset's 75–79 are not the SDK's.

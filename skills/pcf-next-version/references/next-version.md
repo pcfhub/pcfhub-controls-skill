@@ -217,6 +217,16 @@ about the typings, not about the host.** `dataset.sorting` is declared
 is declared present; a control that does not call it reads `allocatedWidth` as
 `-1` forever. Each of those shipped.
 
+**What Learn says a call returns is a claim too.** `formatting.getWeekOfYear`
+is documented as "the ISO week number". `pcf-date-range-picker`'s 0.4.9 probe
+asked it about 23 days across four year ends and got .NET's FirstFullWeek from
+Sunday every time: ISO on 8, the user's own rule on none (21 Dec 2026, *Week
+numbers* in `pcf-controls/references/dates.md`). The release built on the
+documentation would have shipped week 52 for 1 January 2026. Ask the call
+about the edges where the candidate answers disagree, and compute every
+candidate beside it in the probe, so the answer names its rule rather than
+only failing one.
+
 **The release imported soon after a probe can wear the probe's stylesheet.**
 Measured by `pcf-barcode-scanner` 0.3.0 (its SPEC.md, 31 Oct 2026): the probe
 imported at 19:52 UTC, the release at 20:38, and the form loaded the release's

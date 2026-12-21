@@ -219,7 +219,16 @@ no promise, because a dataset control that applies its configuration in
 first (P7 below, in *Rows related through another table*). `loadSource`
 fetches a name and answers `ready`, `notFound`, `denied`, `failed`, `offline`
 or `noHost`. `pcf-data-table` 0.8.0 is the first control on it; Row Commands
-still has its own copy.
+still has its own copy. `pcf-date-range-picker` 0.5.0 reads a JSON list
+through it (inline when it starts with `[` or `{`).
+
+**A JSON object keyed by language code comes back sorted, not as written.**
+Its keys (`"1036"`, `"1033"`) are integer-like, and JavaScript enumerates
+those in ascending numeric order, so "the first one the maker wrote" cannot be
+recovered from `Object.values`. A label in several languages falls back to the
+user's language, then a language named outright (`1033`), then the lowest
+code — say so where the maker reads about it (`pcf-date-range-picker` 0.5.0's
+suite caught it).
 
 A canvas app runs off the environment's origin, so there the same input
 carries the content itself (a formula has no 100-character ceiling) — the
