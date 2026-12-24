@@ -233,7 +233,11 @@ and over a whole-number Dataverse column alike (a published canvas app,
 `describe_control` or Studio's property pane, never off the manifest's order.
 An unset number arrives as `0`,
 an unset text as `""`, an unset yes/no as `false`, and only an unset date as
-`null`. One OnChange per committed change (`pcf-number-slider` W8).
+`null`. **Where `0` has a meaning of its own, tell canvas apart or treat `0` as
+unset** — `Blank()` does not help, it arrives as `0` too. A `default-value`
+does reach a number here: Studio writes it into a freshly placed control, and
+clearing it leaves `0` (`pcf-geo-stamp`, 2026-12-24). One OnChange per
+committed change (`pcf-number-slider` W8).
 
 ### A Duration column
 
